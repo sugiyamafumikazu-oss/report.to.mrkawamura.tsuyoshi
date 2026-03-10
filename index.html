@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>川村強志様 障害年金相談 面談サマリー＆アクションプラン</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Trust Blue & Slate. Primary backgrounds in soft slate (bg-slate-50), primary text in dark slate (text-slate-800). Accent colors in professional blues (blue-600, blue-700) to convey trust and clarity, with secondary accents in amber (amber-500) to highlight critical actions. -->
+    
+    <!-- Application Structure Plan: A dashboard-style layout designed for the Social Insurance and Labor Consultant to quickly review the case, understand the critical bottleneck (the date of first diagnosis), and track actionable next steps. It is divided into logical blocks: 1. Client Profile & Current Status (Summarizing the medical and daily life situation), 2. Strategic Goal (Visualizing the core issue: backdating the first diagnosis), 3. Action Plan (Interactive TODO list for both the consultant and the client), 4. Schedule. This non-linear dashboard format is highly efficient for case management and client reporting compared to a traditional linear text document. -->
+    
+    <!-- Visualization & Content Choices: 
+         - Requirement Status Chart: A horizontal bar chart (Chart.js) shows the progress of the three main requirements for disability pension. It clearly visualizes that "Payment Requirement" is met, "Disability State" is likely met, but "First Diagnosis Date" is the current bottleneck. 
+         - Strategic Timeline: An interactive HTML/CSS timeline compares the "Default Scenario" vs. the "Backdating Strategy". This interactive comparison makes the complex concept of "timing of application" immediately understandable.
+         - Interactive Task List: A JS-driven checklist with a progress bar organizes the immediate next steps, separated by owner (Consultant vs. Client), driving action. 
+         - All visualizations rely purely on HTML/CSS and Canvas (Chart.js). No SVG or Mermaid used. -->
+    
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px;
+            max-height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 280px; }
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 pb-12">
+
+    <header class="bg-blue-800 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold">障害年金申請ケースマネジメント</h1>
+                <p class="text-blue-200 text-sm mt-1">案件: 川村 強志 様 / 初診日遡及戦略プロジェクト</p>
+            </div>
+            <div class="text-right hidden sm:block">
+                <p class="text-sm">作成日: 2026年3月11日</p>
+                <p class="text-xs text-blue-300">担当: 社会保険労務士</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <div class="lg:col-span-8 space-y-6">
+            
+            <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <div class="mb-4">
+                    <h2 class="text-xl font-bold text-blue-900 border-b-2 border-blue-100 pb-2">📋 面談サマリーと現在の状況</h2>
+                    <p class="text-sm text-slate-500 mt-2">今回のヒアリングで確認された、ご本人の病状、就労状況、日常生活の困難さの要約です。申立書作成の重要な基礎資料となります。</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                        <h3 class="font-semibold text-slate-700 mb-2 flex items-center">🏢 就労・社会保険状況</h3>
+                        <ul class="text-sm space-y-2">
+                            <li><span class="font-medium text-slate-600">所属:</span> 川村林業（親族の会社）</li>
+                            <li><span class="font-medium text-slate-600">職種:</span> 重機オペレーター</li>
+                            <li><span class="font-medium text-slate-600">現状:</span> 現在は休職中（稼働不可）</li>
+                            <li><span class="font-medium text-slate-600">収入:</span> 傷病手当金を受給中</li>
+                            <li><span class="font-medium text-slate-600">保険料:</span> 傷病手当金より社会保険料を納付中（納付要件はクリア）</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                        <h3 class="font-semibold text-slate-700 mb-2 flex items-center">💊 傷病・症状の状態</h3>
+                        <ul class="text-sm space-y-2">
+                            <li><span class="font-medium text-slate-600">傷病名:</span> 肝硬変、アンモニア脳症</li>
+                            <li><span class="font-medium text-slate-600">自覚症状:</span> 夕方の著しい息苦しさ（全力疾走後のような疲労感）</li>
+                            <li><span class="font-medium text-slate-600">意識障害:</span> 過去に突然意識を失い、6時間経過していた事象あり</li>
+                            <li><span class="font-medium text-slate-600">服薬:</span> 睡眠薬を使用中</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mt-4 bg-amber-50 p-4 rounded-lg border border-amber-100">
+                    <h3 class="font-semibold text-amber-800 mb-2 flex items-center">🍽️ 日常生活能力（特に食事）</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        自力での食事の支度は行っていない。朝はバナナや栄養剤、昼は配食サービス（塩分低め）を利用し、夜はスーパーの惣菜で済ませている。
+                        <span class="font-semibold text-red-600">カツオ節エキス等の特定の成分が症状（肝硬変）を悪化させるため、厳密な食事制限が必要であり、日常生活における制約が極めて大きい状態。</span>
+                    </p>
+                </div>
+            </section>
+
+            <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <div class="mb-4 flex justify-between items-end">
+                    <div>
+                        <h2 class="text-xl font-bold text-blue-900 border-b-2 border-blue-100 pb-2">🎯 申請への最重要課題：初診日の特定と遡及戦略</h2>
+                        <p class="text-sm text-slate-500 mt-2">障害年金の受給に向けた最大のハードルである「申請タイミング（障害認定日）」に関する戦略の視覚化です。</p>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <div class="chart-container">
+                        <canvas id="requirementsChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-slate-500 mt-2">図: 障害年金受給に向けた要件クリア状況の評価（社労士判断）</p>
+                </div>
+
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    <h3 class="font-bold text-lg text-slate-800 mb-4 text-center">タイムライン比較：いつ申請できるのか？</h3>
+                    
+                    <div class="flex justify-center space-x-2 mb-6">
+                        <button id="btn-scenario-default" class="px-4 py-2 text-sm font-medium rounded-md bg-blue-600 text-white shadow transition-colors">原則：直近病院ベース</button>
+                        <button id="btn-scenario-strategy" class="px-4 py-2 text-sm font-medium rounded-md bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors">戦略：過去遡及ベース</button>
+                    </div>
+
+                    <div id="timeline-default" class="relative border-l-2 border-slate-300 ml-4 py-2 space-y-6">
+                        <div class="relative pl-6">
+                            <div class="absolute w-3 h-3 bg-slate-400 rounded-full -left-[7px] top-1.5 ring-4 ring-white"></div>
+                            <h4 class="font-semibold text-slate-700">令和7年4月</h4>
+                            <p class="text-sm text-slate-600">中島病院 受診（これを初診日とした場合）</p>
+                        </div>
+                        <div class="relative pl-6">
+                            <div class="absolute w-3 h-3 bg-amber-500 rounded-full -left-[7px] top-1.5 ring-4 ring-white"></div>
+                            <h4 class="font-semibold text-amber-700">【待機期間】</h4>
+                            <p class="text-sm text-slate-600">原則として初診日から1年半の経過を待つ必要がある</p>
+                        </div>
+                        <div class="relative pl-6">
+                            <div class="absolute w-3 h-3 bg-red-500 rounded-full -left-[7px] top-1.5 ring-4 ring-white"></div>
+                            <h4 class="font-semibold text-red-600">令和8年10月</h4>
+                            <p class="text-sm text-slate-600">障害認定日 到来</p>
+                        </div>
+                        <div class="relative pl-6">
+                            <div class="absolute w-3 h-3 bg-blue-500 rounded-full -left-[7px] top-1.5 ring-4 ring-white"></div>
+                            <h4 class="font-semibold text-blue-700">令和9年1月以降</h4>
+                            <p class="text-sm font-medium">最短での申請可能時期 <span class="text-xs text-red-500 ml-2">※遅すぎる</span></p>
+                        </div>
+                    </div>
+
+                    <div id="timeline-strategy" class="relative border-l-2 border-blue-300 ml-4 py-2 space-y-6 hidden">
+                        <div class="relative pl-6">
+                            <div class="absolute w-3 h-3 bg-blue-500 rounded-full -left-[7px] top-1.5 ring-4 ring-white shadow"></div>
+                            <h4 class="font-semibold text-blue-700">過去（数年前？）</h4>
+                            <p class="text-sm font-medium">現在の症状の前兆となる受診歴の発見<br><span class="text-xs text-slate-500">（※ここを今回の真の「初診日」として証明する）</span></p>
+                        </div>
+                        <div class="relative pl-6">
+                            <div class="absolute w-3 h-3 bg-blue-300 rounded-full -left-[7px] top-1.5 ring-4 ring-white"></div>
+                            <h4 class="font-semibold text-slate-600">1年半経過</h4>
+                            <p class="text-sm text-slate-500">すでに障害認定日を経過している状態にする（事後重症・遡及請求の可能性）</p>
+                        </div>
+                        <div class="relative pl-6">
+                            <div class="absolute w-3 h-3 bg-green-500 rounded-full -left-[7px] top-1.5 ring-4 ring-white"></div>
+                            <h4 class="font-semibold text-green-600">現在（早期）</h4>
+                            <p class="text-sm font-medium text-green-700">証明が取れ次第、速やかに申請手続きが可能！</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <div class="lg:col-span-4 space-y-6">
+            
+            <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <div class="mb-4">
+                    <h2 class="text-xl font-bold text-blue-900 border-b-2 border-blue-100 pb-2">✅ アクションプラン (TODO)</h2>
+                    <p class="text-sm text-slate-500 mt-2">初診日を遡る戦略を実現するために、今すぐ取り組むべきタスク一覧です。</p>
+                </div>
+
+                <div class="mb-4">
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="font-medium text-slate-600">全体の進捗状況</span>
+                        <span id="progress-text" class="font-bold text-blue-600">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5">
+                        <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-4 max-h-[400px] overflow-y-auto custom-scrollbar pr-2" id="task-container">
+                    <!-- Tasks will be injected here via JS -->
+                </div>
+            </section>
+
+            <section class="bg-blue-50 rounded-xl shadow-sm border border-blue-100 p-6">
+                <div class="mb-4">
+                    <h2 class="text-lg font-bold text-blue-900 border-b border-blue-200 pb-2">📅 今後のスケジュール想定</h2>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex">
+                        <div class="w-16 font-bold text-sm text-blue-800 shrink-0">Step 1</div>
+                        <div class="text-sm text-slate-700">過去の病歴・通院歴の徹底的な洗い出し（ご本人様・ご家族の協力必須）</div>
+                    </div>
+                    <div class="flex">
+                        <div class="w-16 font-bold text-sm text-blue-800 shrink-0">Step 2</div>
+                        <div class="text-sm text-slate-700">特定した過去の医療機関へ「受診状況等証明書」の作成依頼（社労士）</div>
+                    </div>
+                    <div class="flex">
+                        <div class="w-16 font-bold text-sm text-blue-800 shrink-0">Step 3</div>
+                        <div class="text-sm text-slate-700">証明書取得後、現在の病院（中島病院等）へ診断書の作成依頼</div>
+                    </div>
+                    <div class="flex">
+                        <div class="w-16 font-bold text-sm text-blue-800 shrink-0">Step 4</div>
+                        <div class="text-sm text-slate-700">病歴・就労状況等申立書の完成、年金事務所へ申請書提出</div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Chart.js Implementation
+            const ctx = document.getElementById('requirementsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['社会保険の納付要件', '障害の等級(状態)', '初診日の特定・証明'],
+                    datasets: [{
+                        label: '充足度・準備状況',
+                        data: [100, 85, 20],
+                        backgroundColor: [
+                            'rgba(34, 197, 94, 0.7)', // Green (Met)
+                            'rgba(59, 130, 246, 0.7)', // Blue (Likely)
+                            'rgba(245, 158, 11, 0.7)'  // Amber (Issue)
+                        ],
+                        borderColor: [
+                            'rgb(34, 197, 94)',
+                            'rgb(59, 130, 246)',
+                            'rgb(245, 158, 11)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let notes = [
+                                        '傷病手当金受給等によりクリア済',
+                                        '現在の症状(生活困難等)から該当可能性大',
+                                        '現状中島病院基準だと申請が遅れる。要過去遡及'
+                                    ];
+                                    return ' ステータス: ' + notes[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { display: false },
+                            grid: { display: false, drawBorder: false }
+                        },
+                        y: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // 2. Timeline Interaction
+            const btnDefault = document.getElementById('btn-scenario-default');
+            const btnStrategy = document.getElementById('btn-scenario-strategy');
+            const tlDefault = document.getElementById('timeline-default');
+            const tlStrategy = document.getElementById('timeline-strategy');
+
+            const toggleTimeline = (scenario) => {
+                if (scenario === 'default') {
+                    btnDefault.classList.replace('bg-white', 'bg-blue-600');
+                    btnDefault.classList.replace('text-slate-700', 'text-white');
+                    btnStrategy.classList.replace('bg-blue-600', 'bg-white');
+                    btnStrategy.classList.replace('text-white', 'text-slate-700');
+                    
+                    tlDefault.classList.remove('hidden');
+                    tlStrategy.classList.add('hidden');
+                } else {
+                    btnStrategy.classList.replace('bg-white', 'bg-blue-600');
+                    btnStrategy.classList.replace('text-slate-700', 'text-white');
+                    btnDefault.classList.replace('bg-blue-600', 'bg-white');
+                    btnDefault.classList.replace('text-white', 'text-slate-700');
+                    
+                    tlStrategy.classList.remove('hidden');
+                    tlDefault.classList.add('hidden');
+                }
+            };
+
+            btnDefault.addEventListener('click', () => toggleTimeline('default'));
+            btnStrategy.addEventListener('click', () => toggleTimeline('strategy'));
+
+            // 3. Task Management Logic
+            const tasks = [
+                { id: 1, owner: '川村様', text: '中島病院を受診する前の「前兆」や体調不良時の通院先を思い出す', done: false },
+                { id: 2, owner: '川村様', text: '過去のお薬手帳、診察券、医療費の領収書を家の中で探す', done: false },
+                { id: 3, owner: '社労士', text: '見つかった過去の通院歴について詳細なヒアリングの実施', done: false },
+                { id: 4, owner: '社労士', text: '特定された過去の病院へ「受診状況等証明書」の取得可能性を確認', done: false },
+                { id: 5, owner: '社労士', text: '発症から現在までの病歴・就労状況等申立書の骨子を作成開始', done: false }
+            ];
+
+            const taskContainer = document.getElementById('task-container');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+
+            const updateProgress = () => {
+                const completed = tasks.filter(t => t.done).length;
+                const percent = Math.round((completed / tasks.length) * 100);
+                progressBar.style.width = `${percent}%`;
+                progressText.textContent = `${percent}%`;
+            };
+
+            const renderTasks = () => {
+                taskContainer.innerHTML = '';
+                tasks.forEach(task => {
+                    const taskEl = document.createElement('div');
+                    taskEl.className = `p-3 rounded-lg border transition-all ${task.done ? 'bg-slate-50 border-slate-200' : 'bg-white border-blue-200 shadow-sm'} cursor-pointer hover:shadow-md`;
+                    
+                    const ownerBadgeColor = task.owner === '社労士' ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700';
+
+                    taskEl.innerHTML = `
+                        <label class="flex items-start space-x-3 cursor-pointer w-full">
+                            <div class="pt-1">
+                                <input type="checkbox" class="w-5 h-5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" ${task.done ? 'checked' : ''}>
+                            </div>
+                            <div class="flex-1">
+                                <span class="inline-block px-2 py-0.5 text-xs font-semibold rounded ${ownerBadgeColor} mb-1">${task.owner}</span>
+                                <p class="text-sm ${task.done ? 'text-slate-400 line-through' : 'text-slate-700 font-medium'}">${task.text}</p>
+                            </div>
+                        </label>
+                    `;
+
+                    // Toggle task status on click
+                    const checkbox = taskEl.querySelector('input');
+                    checkbox.addEventListener('change', (e) => {
+                        task.done = e.target.checked;
+                        renderTasks();
+                        updateProgress();
+                    });
+
+                    taskContainer.appendChild(taskEl);
+                });
+            };
+
+            // Initialize
+            renderTasks();
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
